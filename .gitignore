@@ -1,0 +1,9 @@
+# Local agent / OS files
+.agents/
+Thumbs.db
+.DS_Store
+*.bak
+
+# Large binary report PDF (remove this line if you want to upload the 49MB PDF too)
+โครงงานเพาะพันธุ์ปัญญา.pdf
+project-พพปญ.html

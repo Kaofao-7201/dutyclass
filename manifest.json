@@ -1,0 +1,10 @@
+{
+  "name": "Classroom Duty Quest RPG • ระบบสุ่มเวรประจำวัน ม.2/3",
+  "short_name": "DutyQuestRPG",
+  "description": "ระบบสุ่มเวรประจำวัน 28 คน สะสม EXP อัปเลเวล ส่งภาพใน 1 ชม. และซิงก์ Google Sheets (โครงงานเพาะพันธุ์ปัญญา ม.2/3)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f060a",
+  "theme_color": "#1f060a",
+  "orientation": "any"
+}

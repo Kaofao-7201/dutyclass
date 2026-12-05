@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flowchart ฉบับใหม่ — Classroom Duty Quest RPG (ม.2/3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a1020;
+      --panel: #111a2e;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --node-bg: #17233d;
+      --node-stroke: #38bdf8;
+      --start-fill: #064e3b;
+      --start-stroke: #34d399;
+      --dec-fill: #451a03;
+      --dec-stroke: #fbbf24;
+      --db-fill: #312e81;
+      --db-stroke: #a78bfa;
+      --alert-fill: #4c0519;
+      --alert-stroke: #fb7185;
+      --line: #94a3b8;
+      --label-bg: #0f172a;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --node-bg: #eff6ff;
+      --node-stroke: #0284c7;
+      --start-fill: #ecfdf5;
+      --start-stroke: #059669;
+      --dec-fill: #fffbeb;
+      --dec-stroke: #d97706;
+      --db-fill: #f5f3ff;
+      --db-stroke: #7c3aed;
+      --alert-fill: #fff1f2;
+      --alert-stroke: #e11d48;
+      --line: #334155;
+      --label-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    h1, h2, h3, .font-head { font-family: 'Kanit', 'Sarabun', sans-serif; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left h1 { font-size: 18px; font-weight: 700; }
+    .topbar-left p { font-size: 12.5px; color: var(--muted); }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border: none; }
+    .btn.emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; }
+    .btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .legend-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; }
+    .sym { display: inline-block; width: 22px; height: 14px; }
+    .sym-start { border-radius: 999px; background: var(--start-fill); border: 2px solid var(--start-stroke); }
+    .sym-proc { border-radius: 3px; background: var(--node-bg); border: 2px solid var(--node-stroke); }
+    .sym-dec { width: 14px; height: 14px; transform: rotate(45deg); background: var(--dec-fill); border: 2px solid var(--dec-stroke); margin: 0 4px; }
+    .sym-db { border-radius: 4px / 6px; background: var(--db-fill); border: 2px solid var(--db-stroke); }
+    .sym-alert { border-radius: 3px; background: var(--alert-fill); border: 2px solid var(--alert-stroke); }
+
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .chart-badge {
+      font-family: 'Kanit', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--node-stroke);
+    }
+    .chart-title { font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .chart-sub { font-size: 12.5px; color: var(--muted); }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    svg.iso-flow {
+      width: 100%;
+      max-width: 980px;
+      height: auto;
+      display: block;
+    }
+    svg text {
+      font-family: 'Sarabun', 'Kanit', sans-serif;
+      fill: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    svg text.title-t { font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 14px; }
+    svg text.sub-t { font-size: 11.8px; font-weight: 500; fill: var(--muted); }
+    svg text.edge-t { font-family: 'Kanit', sans-serif; font-size: 12px; font-weight: 700; }
+
+    .n-start { fill: var(--start-fill); stroke: var(--start-stroke); stroke-width: 2.2; }
+    .n-proc  { fill: var(--node-bg); stroke: var(--node-stroke); stroke-width: 2; }
+    .n-dec   { fill: var(--dec-fill); stroke: var(--dec-stroke); stroke-width: 2.2; }
+    .n-db    { fill: var(--db-fill); stroke: var(--db-stroke); stroke-width: 2.2; }
+    .n-alert { fill: var(--alert-fill); stroke: var(--alert-stroke); stroke-width: 2.2; }
+    .edge    { stroke: var(--line); stroke-width: 2; fill: none; }
+    .edge-pill { fill: var(--label-bg); stroke: var(--border); stroke-width: 1; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) { .summary-grid { grid-template-columns: 1fr; } }
+    table.info-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.info-tbl th, table.info-tbl td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    table.info-tbl th { background: rgba(148, 163, 184, 0.12); font-family: 'Kanit', sans-serif; }
+
+    .hidden-chart { display: none; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body:not(.light-theme) {
+        --bg: #ffffff;
+        --panel: #ffffff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --node-bg: #eff6ff;
+        --node-stroke: #0284c7;
+        --start-fill: #ecfdf5;
+        --start-stroke: #059669;
+        --dec-fill: #fffbeb;
+        --dec-stroke: #d97706;
+        --db-fill: #f5f3ff;
+        --db-stroke: #7c3aed;
+        --alert-fill: #fff1f2;
+        --alert-stroke: #e11d48;
+        --line: #334155;
+        --label-bg: #ffffff;
+      }
+      .topbar { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; gap: 14px; }
+      .chart-card { display: block !important; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; page-break-after: always; break-after: page; }
+      .chart-card:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="light-theme">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>📊 ผังงานระบบฉบับใหม่ (ISO Flowchart) — Classroom Duty Quest RPG ม.2/3</h1>
+      <p>โครงงานเพาะพันธุ์ปัญญา • อ้างอิงการทำงานจริงจากโค้ด Classroom Duty Quest RPG + ฐานข้อมูล Users + Google Sheets/Drive</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn active" id="tab-all" onclick="filterCharts('all')">แสดงทั้งหมด (3 ผัง)</button>
+      <button class="btn" id="tab-1" onclick="filterCharts('1')">1. ระบบ & Login</button>
+      <button class="btn" id="tab-2" onclick="filterCharts('2')">2. สุ่มเวร 28 คน</button>
+      <button class="btn" id="tab-3" onclick="filterCharts('3')">3. ส่งภาพ EXP & เตือนครู</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 โหมดมืด</button>
+      <button class="btn primary" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
+      <a href="index.html" class="btn emerald">🚀 กลับไปแอป</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ISO Symbol Legend -->
+    <div class="legend-bar">
+      <div class="font-head" style="font-weight:700;">สัญลักษณ์มาตรฐานผังงาน (ISO Flowchart):</div>
+      <div class="legend-items">
+        <span class="legend-item"><span class="sym sym-start"></span> เริ่มต้น / สิ้นสุด (Terminator)</span>
+        <span class="legend-item"><span class="sym sym-proc"></span> กระบวนการ (Process)</span>
+        <span class="legend-item"><span class="sym sym-dec"></span> การตัดสินใจ (Decision)</span>
+        <span class="legend-item"><span class="sym sym-db"></span> ฐานข้อมูล / Cloud (Sheets & Drive)</span>
+        <span class="legend-item"><span class="sym sym-alert"></span> แจ้งเตือน / ปฏิเสธสิทธิ์</span>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         FLOWCHART 1: SYSTEM INIT, CLOUD SYNC & AUTHENTICATION
+         ========================================================== -->
+    <section class="chart-card" id="chart-1">
+      <div class="chart-header">
+        <div>
+          <span class="chart-badge">FLOWCHART 01 • SYSTEM & AUTHENTICATION</span>
+          <h2 class="chart-title">ผังงานที่ 1: การเริ่มต้นระบบ การซิงก์ Google Sheets และการเข้าสู่ระบบแยกสิทธิ์</h2>
+        </div>
+        <span class="chart-sub">รองรับทั้ง Offline (localStorage) และ Cloud Sync (Google Sheets + Drive)</span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg class="iso-flow" viewBox="0 0 940 760" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--line)"/>
+            </marker>
+          </defs>
+
+          <!-- Start -->
+          <rect x="355" y="16" width="230" height="44" rx="22" class="n-start"/>
+          <text x="470" y="43" text-anchor="middle" class="title-t">เริ่มต้น (Start)</text>
+          <line x1="470" y1="60" x2="470" y2="88" class="edge" marker-end="url(#arr1)"/>
+
+          <!-- Load localStorage -->
+          <rect x="305" y="88" width="330" height="50" rx="8" class="n-proc"/>
+          <text x="470" y="110" text-anchor="middle" class="title-t">โหลดข้อมูลนักเรียน 28 คน และสถานะเดิม</text>
+          <text x="470" y="128" text-anchor="middle" class="sub-t">อ่านค่าจาก localStorage และตรวจพารามิเตอร์ ?api=</text>
+          <line x1="470" y1="138" x2="470" y2="168" class="edge" marker-end="url(#arr1)"/>
+
+          <!-- Decision: Connected to Google Sheets? -->
+          <polygon points="470,168 625,214 470,260 315,214" class="n-dec"/>
+          <text x="470" y="210" text-anchor="middle" class="title-t">เชื่อมต่อ Google Sheets</text>
+          <text x="470" y="228" text-anchor="middle" class="sub-t">Web App URL แล้วหรือไม่?</text>
+
+          <!-- Yes branch -> Cloud Pull -->
+          <polyline points="625,214 770,214 770,272" class="edge" marker-end="url(#arr1)"/>
+          <rect x="665" y="200" width="46" height="22" rx="6" class="edge-pill"/>
+          <text x="688" y="215" text-anchor="middle" class="edge-t">ใช่</text>
+
+          <rect x="630" y="272" width="280" height="58" rx="10" class="n-db"/>
+          <text x="770" y="297" text-anchor="middle" class="title-t">ดึง State ล่าสุดจาก Google Sheets</text>
+          <text x="770" y="316" text-anchor="middle" class="sub-t">เปิดระบบ Auto-Sync ทุก 12 วินาที (ไม่ทับบัญชีผู้ใช้)</text>
+
+          <!-- No branch -> Offline -->
+          <polyline points="315,214 170,214 170,272" class="edge" marker-end="url(#arr1)"/>
+          <rect x="215" y="200" width="52" height="22" rx="6" class="edge-pill"/>
+          <text x="241" y="215" text-anchor="middle" class="edge-t">ไม่ใช่</text>
+
+          <rect x="40" y="272" width="260" height="58" rx="8" class="n-proc"/>
+          <text x="170" y="297" text-anchor="middle" class="title-t">ทำงานในโหมดเครื่องเดี่ยว (Offline)</text>
+          <text x="170" y="316" text-anchor="middle" class="sub-t">จัดเก็บประวัติและ EXP ใน localStorage</text>
+
+          <!-- Merge into Login Gateway -->
+          <polyline points="170,330 170,360 470,360" class="edge"/>
+          <polyline points="770,330 770,360 470,360" class="edge"/>
+          <line x1="470" y1="360" x2="470" y2="386" class="edge" marker-end="url(#arr1)"/>
+
+          <!-- Login Input (Parallelogram) -->
+          <polygon points="315,386 655,386 625,436 285,436" class="n-proc"/>
+          <text x="470" y="408" text-anchor="middle" class="title-t">หน้าต่างเข้าสู่ระบบ (Login Gateway)</text>
+          <text x="470" y="426" text-anchor="middle" class="sub-t">เลือกบทบาท: คุณครู (PIN) หรือ นักเรียน (ชื่อ + รหัส 4 หลัก)</text>
+          <line x1="470" y1="436" x2="470" y2="466" class="edge" marker-end="url(#arr1)"/>
+
+          <!-- Role Decision -->
+          <polygon points="470,466 610,510 470,554 330,510" class="n-dec"/>
+          <text x="470" y="507" text-anchor="middle" class="title-t">ยืนยันตัวตนสำเร็จ?</text>
+          <text x="470" y="524" text-anchor="middle" class="sub-t">ตรวจรหัสผ่านผ่านชีต Users (SHA-256 ฝั่ง Server)</text>
+
+          <!-- Teacher Branch -->
+          <polyline points="330,510 185,510 185,574" class="edge" marker-end="url(#arr1)"/>
+          <rect x="200" y="496" width="110" height="22" rx="6" class="edge-pill"/>
+          <text x="255" y="511" text-anchor="middle" class="edge-t">ผ่าน (คุณครู)</text>
+
+          <rect x="35" y="574" width="300" height="66" rx="8" class="n-proc"/>
+          <text x="185" y="597" text-anchor="middle" class="title-t">👨‍🏫 โหมดคุณครู (Guild Master)</text>
+          <text x="185" y="615" text-anchor="middle" class="sub-t">สุ่มเวร / ยกเลิก / ปรับ EXP / เปลี่ยน PIN</text>
+          <text x="185" y="631" text-anchor="middle" class="sub-t">รับแจ้งเตือนเกิน 1 ชม. / Export CSV</text>
+
+          <!-- Student Branch -->
+          <polyline points="610,510 755,510 755,574" class="edge" marker-end="url(#arr1)"/>
+          <rect x="625" y="496" width="120" height="22" rx="6" class="edge-pill"/>
+          <text x="685" y="511" text-anchor="middle" class="edge-t">ผ่าน (นักเรียน)</text>
+
+          <rect x="605" y="574" width="300" height="66" rx="8" class="n-proc"/>
+          <text x="755" y="597" text-anchor="middle" class="title-t">🎓 โหมดนักเรียน (ล็อกสิทธิ์เฉพาะตัว)</text>
+          <text x="755" y="615" text-anchor="middle" class="sub-t">ส่งรูปงานเวรของตนเอง / แต่งอวตาร &amp; ฉายา</text>
+          <text x="755" y="631" text-anchor="middle" class="sub-t">ดู Hall of Fame และโปรไฟล์เพื่อนแบบอ่านอย่างเดียว</text>
+
+          <!-- Invalid Branch -->
+          <line x1="470" y1="554" x2="470" y2="594" class="edge" marker-end="url(#arr1)"/>
+          <rect x="435" y="560" width="70" height="22" rx="6" class="edge-pill"/>
+          <text x="470" y="575" text-anchor="middle" class="edge-t">ไม่ผ่าน</text>
+          <rect x="365" y="594" width="210" height="44" rx="8" class="n-alert"/>
+          <text x="470" y="620" text-anchor="middle" class="title-t">แจ้งเตือนรหัสไม่ถูกต้อง</text>
+          <polyline points="470,638 470,656 16,656 16,411 298,411" class="edge" marker-end="url(#arr1)"/>
+
+          <!-- End / Main Dashboard -->
+          <polyline points="185,640 185,686 470,686" class="edge"/>
+          <polyline points="755,640 755,686 470,686" class="edge"/>
+          <line x1="470" y1="686" x2="470" y2="704" class="edge" marker-end="url(#arr1)"/>
+
+          <rect x="280" y="704" width="380" height="44" rx="22" class="n-start"/>
+          <text x="470" y="731" text-anchor="middle" class="title-t">เข้าสู่หน้าแดชบอร์ดหลัก (พร้อมใช้งาน)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         FLOWCHART 2: NO-REPEAT 28-STUDENT RANDOMIZER & CANCEL/REROLL
+         ========================================================== -->
+    <section class="chart-card" id="chart-2">
+      <div class="chart-header">
+        <div>
+          <span class="chart-badge">FLOWCHART 02 • FAIR ROTATION RANDOMIZER</span>
+          <h2 class="chart-title">ผังงานที่ 2: การสุ่มเวรไม่ซ้ำ 28 คน (14 คู่/รอบ) และการยกเลิก/สุ่มตัวแทน</h2>
+        </div>
+        <span class="chart-sub">ยุติธรรม 100% ทุกคนทำครบก่อนเริ่มรอบใหม่ โดยไม่ล้างคะแนน EXP</span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg class="iso-flow" viewBox="0 0 940 720" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--line)"/>
+            </marker>
+          </defs>
+
+          <!-- Start -->
+          <rect x="330" y="16" width="280" height="44" rx="22" class="n-start"/>
+          <text x="470" y="43" text-anchor="middle" class="title-t">คุณครูกดปุ่ม "สุ่มผู้กล้าทำเวร"</text>
+          <line x1="470" y1="60" x2="470" y2="88" class="edge" marker-end="url(#arr2)"/>
+
+          <!-- Filter Pool -->
+          <rect x="285" y="88" width="370" height="50" rx="8" class="n-proc"/>
+          <text x="470" y="110" text-anchor="middle" class="title-t">คัดกรองรายชื่อนักเรียนจาก 28 คน (เลขที่ 1–28)</text>
+          <text x="470" y="128" text-anchor="middle" class="sub-t">ตัดรายชื่อที่อยู่ใน assignedIds ของรอบปัจจุบันออก</text>
+          <line x1="470" y1="138" x2="470" y2="168" class="edge" marker-end="url(#arr2)"/>
+
+          <!-- Decision: Pool >= 2? -->
+          <polygon points="470,168 635,214 470,260 305,214" class="n-dec"/>
+          <text x="470" y="210" text-anchor="middle" class="title-t">เหลือนักเรียนรอสุ่ม ≥ 2 คน?</text>
+          <text x="470" y="228" text-anchor="middle" class="sub-t">(1 รอบ = 14 คู่ / 28 คน)</text>
+
+          <!-- No -> Round Complete -->
+          <polyline points="305,214 165,214 165,280" class="edge" marker-end="url(#arr2)"/>
+          <rect x="172" y="200" width="116" height="22" rx="6" class="edge-pill"/>
+          <text x="230" y="215" text-anchor="middle" class="edge-t">ไม่ (ครบ 28 คน)</text>
+
+          <rect x="35" y="280" width="260" height="72" rx="8" class="n-proc"/>
+          <text x="165" y="304" text-anchor="middle" class="title-t">🎊 ฉลองครบรอบ 14 คู่!</text>
+          <text x="165" y="322" text-anchor="middle" class="sub-t">รีเซ็ต assignedIds = [] และ cycle + 1</text>
+          <text x="165" y="339" text-anchor="middle" class="sub-t">(คะแนน EXP &amp; เลเวลเดิมยังอยู่ครบ)</text>
+
+          <!-- Yes -> Spin & Pick 2 -->
+          <polyline points="635,214 755,214 755,280" class="edge" marker-end="url(#arr2)"/>
+          <rect x="665" y="200" width="56" height="22" rx="6" class="edge-pill"/>
+          <text x="693" y="215" text-anchor="middle" class="edge-t">ใช่</text>
+
+          <rect x="610" y="280" width="290" height="72" rx="8" class="n-proc"/>
+          <text x="755" y="303" text-anchor="middle" class="title-t">🎲 สุ่มเลือกผู้พิทักษ์ 2 คนแบบไม่ซ้ำ</text>
+          <text x="755" y="321" text-anchor="middle" class="sub-t">เล่นแอนิเมชันสล็อต + เสียง + พลุ Confetti</text>
+          <text x="755" y="338" text-anchor="middle" class="sub-t">เริ่มจับเวลานับถอยหลัง 60 นาที + ซิงก์ทุกเครื่อง</text>
+
+          <!-- Merge to Save DB -->
+          <polyline points="165,352 165,388 470,388" class="edge"/>
+          <polyline points="755,352 755,388 470,388" class="edge"/>
+          <line x1="470" y1="388" x2="470" y2="412" class="edge" marker-end="url(#arr2)"/>
+
+          <rect x="305" y="412" width="330" height="52" rx="10" class="n-db"/>
+          <text x="470" y="434" text-anchor="middle" class="title-t">บันทึกคู่เวรลง localStorage &amp; Google Sheets</text>
+          <text x="470" y="452" text-anchor="middle" class="sub-t">อัปเดตชีต State, History และทำเนียบนักเรียน</text>
+          <line x1="470" y1="464" x2="470" y2="492" class="edge" marker-end="url(#arr2)"/>
+
+          <!-- Cancel Decision -->
+          <polygon points="470,492 620,536 470,580 320,536" class="n-dec"/>
+          <text x="470" y="533" text-anchor="middle" class="title-t">คุณครูกดยกเลิกการสุ่ม?</text>
+          <text x="470" y="550" text-anchor="middle" class="sub-t">(ทั้งคู่ / เฉพาะคน / ไม่ยกเลิก)</text>
+
+          <!-- Cancel Pair -->
+          <polyline points="320,536 165,536 165,594" class="edge" marker-end="url(#arr2)"/>
+          <rect x="195" y="522" width="90" height="22" rx="6" class="edge-pill"/>
+          <text x="240" y="537" text-anchor="middle" class="edge-t">ยกเลิกทั้งคู่</text>
+
+          <rect x="25" y="594" width="280" height="62" rx="8" class="n-alert"/>
+          <text x="165" y="617" text-anchor="middle" class="title-t">คืนสิทธิ์ทั้ง 2 คนกลับตารางรอสุ่ม</text>
+          <text x="165" y="635" text-anchor="middle" class="sub-t">หักคืน EXP (ถ้าส่งแล้ว) &amp; ลบออกจากประวัติ</text>
+          <text x="165" y="649" text-anchor="middle" class="sub-t">ซิงก์สถานะล่าสุดขึ้น Google Sheets</text>
+
+          <!-- Cancel Single & Reroll -->
+          <polyline points="620,536 775,536 775,594" class="edge" marker-end="url(#arr2)"/>
+          <rect x="640" y="522" width="110" height="22" rx="6" class="edge-pill"/>
+          <text x="695" y="537" text-anchor="middle" class="edge-t">ยกเลิกเฉพาะคน</text>
+
+          <rect x="635" y="594" width="280" height="62" rx="8" class="n-proc"/>
+          <text x="775" y="617" text-anchor="middle" class="title-t">คืนสิทธิ์เฉพาะคนนั้น (อีกคนทำต่อ)</text>
+          <text x="775" y="635" text-anchor="middle" class="sub-t">หักคืน EXP (ถ้าส่งแล้ว) + ปุ่ม "สุ่มคนใหม่แทน"</text>
+          <text x="775" y="649" text-anchor="middle" class="sub-t">ซิงก์สถานะล่าสุดขึ้น Google Sheets</text>
+
+          <!-- Proceed to Quest -->
+          <line x1="470" y1="580" x2="470" y2="664" class="edge" marker-end="url(#arr2)"/>
+          <rect x="425" y="600" width="90" height="22" rx="6" class="edge-pill"/>
+          <text x="470" y="615" text-anchor="middle" class="edge-t">ไม่ยกเลิก</text>
+
+          <rect x="315" y="664" width="310" height="44" rx="22" class="n-start"/>
+          <text x="470" y="691" text-anchor="middle" class="title-t">เข้าสู่ผังงานที่ 3: รอส่งภาพ &amp; จับเวลา 1 ชม.</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         FLOWCHART 3: PHOTO SUBMISSION, EXP, LEVEL UP & OVERDUE ALERT
+         ========================================================== -->
+    <section class="chart-card" id="chart-3">
+      <div class="chart-header">
+        <div>
+          <span class="chart-badge">FLOWCHART 03 • PHOTO PROOF, EXP & OVERDUE ALERT</span>
+          <h2 class="chart-title">ผังงานที่ 3: การส่งภาพถ่าย จับเวลา 1 ชม. คำนวณ EXP อัปเลเวล และแจ้งเตือนครู</h2>
+        </div>
+        <span class="chart-sub">ล็อกสิทธิ์ส่งภาพเฉพาะเจ้าตัว • บีบอัดภาพ Canvas • อัปโหลด Google Drive</span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg class="iso-flow" viewBox="0 0 940 870" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--line)"/>
+            </marker>
+          </defs>
+
+          <!-- Start -->
+          <rect x="330" y="14" width="280" height="42" rx="21" class="n-start"/>
+          <text x="470" y="40" text-anchor="middle" class="title-t">ระบบนับถอยหลัง 60 นาที (ทุก 1 วินาที)</text>
+          <line x1="470" y1="56" x2="470" y2="82" class="edge" marker-end="url(#arr3)"/>
+
+          <!-- Decision: Overdue > 60 min? -->
+          <polygon points="470,82 645,126 470,170 295,126" class="n-dec"/>
+          <text x="470" y="122" text-anchor="middle" class="title-t">เกิน 60 นาทีแล้วยังส่งไม่ครบ?</text>
+          <text x="470" y="140" text-anchor="middle" class="sub-t">(ตรวจสอบทั้งผู้พิทักษ์คนที่ 1 และ 2)</text>
+
+          <!-- Yes Overdue -> Alert Teacher -->
+          <polyline points="645,126 780,126 780,188" class="edge" marker-end="url(#arr3)"/>
+          <rect x="688" y="112" width="46" height="22" rx="6" class="edge-pill"/>
+          <text x="711" y="127" text-anchor="middle" class="edge-t">ใช่</text>
+
+          <rect x="635" y="188" width="285" height="74" rx="8" class="n-alert"/>
+          <text x="777" y="211" text-anchor="middle" class="title-t">🚨 แจ้งเตือนคุณครูอัตโนมัติ!</text>
+          <text x="777" y="229" text-anchor="middle" class="sub-t">เสียงเตือน + แบนเนอร์แดงกะพริบฝั่งครู</text>
+          <text x="777" y="246" text-anchor="middle" class="sub-t">แจ้งรายชื่อผู้ค้างส่ง &amp; เวลานาทีที่เกินกำหนด</text>
+
+          <!-- No -> Wait/Submit Photo -->
+          <line x1="470" y1="170" x2="470" y2="200" class="edge" marker-end="url(#arr3)"/>
+          <rect x="385" y="172" width="170" height="22" rx="6" class="edge-pill"/>
+          <text x="470" y="187" text-anchor="middle" class="edge-t">นักเรียนส่งภาพ (หรือส่งช้า)</text>
+
+          <!-- Late submit connects from Alert box too -->
+          <polyline points="635,225 595,225" class="edge" marker-end="url(#arr3)"/>
+
+          <!-- Permission Check -->
+          <polygon points="470,200 595,242 470,284 345,242" class="n-dec"/>
+          <text x="470" y="238" text-anchor="middle" class="title-t">เป็นเจ้าตัว หรือ คุณครู?</text>
+          <text x="470" y="255" text-anchor="middle" class="sub-t">(ตรวจ canEditStudent)</text>
+
+          <!-- Denied -->
+          <polyline points="345,242 160,242 160,290" class="edge" marker-end="url(#arr3)"/>
+          <rect x="210" y="228" width="52" height="22" rx="6" class="edge-pill"/>
+          <text x="236" y="243" text-anchor="middle" class="edge-t">ไม่ใช่</text>
+
+          <rect x="35" y="290" width="250" height="48" rx="8" class="n-alert"/>
+          <text x="160" y="311" text-anchor="middle" class="title-t">🔒 บล็อกการส่งแทนเพื่อน</text>
+          <text x="160" y="328" text-anchor="middle" class="sub-t">แสดงป้ายล็อกสิทธิ์เฉพาะบัญชีเจ้าตัว</text>
+
+          <!-- Allowed -> Capture & Compress -->
+          <line x1="470" y1="284" x2="470" y2="318" class="edge" marker-end="url(#arr3)"/>
+          <rect x="448" y="288" width="44" height="20" rx="6" class="edge-pill"/>
+          <text x="470" y="302" text-anchor="middle" class="edge-t">ใช่</text>
+
+          <rect x="295" y="318" width="350" height="52" rx="8" class="n-proc"/>
+          <text x="470" y="340" text-anchor="middle" class="title-t">📸 รับภาพจากไฟล์ / กล้องสด (getUserMedia)</text>
+          <text x="470" y="358" text-anchor="middle" class="sub-t">ย่อและบีบอัดด้วย HTML5 Canvas (กว้างสุด 800px JPEG 0.7)</text>
+          <line x1="470" y1="370" x2="470" y2="398" class="edge" marker-end="url(#arr3)"/>
+
+          <!-- Upload to Drive or Local -->
+          <rect x="285" y="398" width="370" height="52" rx="10" class="n-db"/>
+          <text x="470" y="420" text-anchor="middle" class="title-t">☁️ อัปโหลดภาพขึ้น Google Drive (SmartDuty_Photos)</text>
+          <text x="470" y="438" text-anchor="middle" class="sub-t">รับลิงก์รูปภาพกลับมา (ถ้าออฟไลน์จะเก็บ Base64 ใน localStorage)</text>
+          <line x1="470" y1="450" x2="470" y2="480" class="edge" marker-end="url(#arr3)"/>
+
+          <!-- Decision: Elapsed Time for EXP -->
+          <polygon points="470,480 630,522 470,564 310,522" class="n-dec"/>
+          <text x="470" y="519" text-anchor="middle" class="title-t">คำนวณเวลาที่ส่งงาน</text>
+          <text x="470" y="536" text-anchor="middle" class="sub-t">(เทียบเวลาสุ่มมอบหมาย)</text>
+
+          <!-- <= 15 min -->
+          <polyline points="310,522 155,522 155,586" class="edge" marker-end="url(#arr3)"/>
+          <rect x="175" y="508" width="102" height="22" rx="6" class="edge-pill"/>
+          <text x="226" y="523" text-anchor="middle" class="edge-t">≤ 15 นาที</text>
+          <rect x="30" y="586" width="250" height="58" rx="8" class="n-proc"/>
+          <text x="155" y="609" text-anchor="middle" class="title-t">⚡ Speed Bonus: +15 EXP</text>
+          <text x="155" y="628" text-anchor="middle" class="sub-t">On-Time +1 • Streak +1</text>
+
+          <!-- 15 - 60 min -->
+          <line x1="470" y1="564" x2="470" y2="586" class="edge" marker-end="url(#arr3)"/>
+          <rect x="415" y="564" width="110" height="20" rx="6" class="edge-pill"/>
+          <text x="470" y="578" text-anchor="middle" class="edge-t">15 – 60 นาที</text>
+          <rect x="345" y="586" width="250" height="58" rx="8" class="n-proc"/>
+          <text x="470" y="609" text-anchor="middle" class="title-t">⏱️ On-Time Quest: +10 EXP</text>
+          <text x="470" y="628" text-anchor="middle" class="sub-t">On-Time +1 • Streak +1</text>
+
+          <!-- > 60 min -->
+          <polyline points="630,522 785,522 785,586" class="edge" marker-end="url(#arr3)"/>
+          <rect x="665" y="508" width="90" height="22" rx="6" class="edge-pill"/>
+          <text x="710" y="523" text-anchor="middle" class="edge-t">&gt; 60 นาที</text>
+          <rect x="660" y="586" width="250" height="58" rx="8" class="n-alert"/>
+          <text x="785" y="609" text-anchor="middle" class="title-t">🐢 Late Quest: +5 EXP</text>
+          <text x="785" y="628" text-anchor="middle" class="sub-t">รีเซ็ต Streak = 0</text>
+
+          <!-- Merge to Streak & Level Up -->
+          <polyline points="155,644 155,670 470,670" class="edge"/>
+          <line x1="470" y1="644" x2="470" y2="690" class="edge" marker-end="url(#arr3)"/>
+          <polyline points="785,644 785,670 470,670" class="edge"/>
+
+          <rect x="245" y="690" width="450" height="58" rx="8" class="n-proc"/>
+          <text x="470" y="713" text-anchor="middle" class="title-t">🔥 ตรวจโบนัสครบ 3 Streak (+5 EXP) &amp; อัปเลเวล Lv.1 – Lv.6</text>
+          <text x="470" y="732" text-anchor="middle" class="sub-t">ถ้าเลเวลอัป: เล่นเสียง Level Up + Confetti + ปลดล็อกอวตาร/ฉายา/กรอบ RGB</text>
+          <line x1="470" y1="748" x2="470" y2="770" class="edge" marker-end="url(#arr3)"/>
+
+          <!-- Sync Sheets -->
+          <rect x="265" y="770" width="410" height="44" rx="10" class="n-db"/>
+          <text x="470" y="797" text-anchor="middle" class="title-t">💾 ซิงก์ขึ้น Google Sheets (Scores / History / State) &amp; อัปเดต Top 3</text>
+          <line x1="470" y1="814" x2="470" y2="828" class="edge" marker-end="url(#arr3)"/>
+
+          <!-- End -->
+          <rect x="340" y="828" width="260" height="36" rx="18" class="n-start"/>
+          <text x="470" y="851" text-anchor="middle" class="title-t">ภารกิจสำเร็จสมบูรณ์ (End)</text>
+        </svg>
+      </div>
+
+      <!-- Compact Reference Tables -->
+      <div class="summary-grid">
+        <div>
+          <h3 class="font-head" style="font-size:14px; margin-bottom:6px;">⚡ เกณฑ์คะแนน EXP</h3>
+          <table class="info-tbl">
+            <thead><tr><th>เงื่อนไข</th><th>EXP</th><th>Streak</th></tr></thead>
+            <tbody>
+              <tr><td>ส่งใน 15 นาที (Speed Bonus)</td><td><b>+15 EXP</b></td><td>+1</td></tr>
+              <tr><td>ส่งใน 15–60 นาที (On-Time)</td><td><b>+10 EXP</b></td><td>+1</td></tr>
+              <tr><td>ส่งเกิน 60 นาที (Late Quest)</td><td><b>+5 EXP</b></td><td>รีเซ็ต 0</td></tr>
+              <tr><td>ตรงเวลาครบทุก 3 ครั้งติดกัน</td><td><b>+5 EXP</b></td><td>โบนัสเพิ่ม</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 class="font-head" style="font-size:14px; margin-bottom:6px;">🏆 ระดับเลเวล 1–6</h3>
+          <table class="info-tbl">
+            <thead><tr><th>เลเวล</th><th>EXP</th><th>ฉายา & สีกรอบ</th></tr></thead>
+            <tbody>
+              <tr><td><b>Lv.1–2</b></td><td>0 / 30+</td><td>เด็กฝึกหัด (เทา) / ผู้พิทักษ์ไม้กวาด (เขียว)</td></tr>
+              <tr><td><b>Lv.3–4</b></td><td>60+ / 100+</td><td>อัศวินปราบฝุ่น (ฟ้า) / จอมเวทห้องเรียนใส (ม่วง)</td></tr>
+              <tr><td><b>Lv.5</b></td><td>150+</td><td>ผู้บัญชาการความสะอาด (ทอง)</td></tr>
+              <tr><td><b>Lv.6</b></td><td>220+</td><td>ตำนานผู้พิทักษ์แห่งห้องเรียน (สีรุ้ง RGB)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function filterCharts(mode) {
+      ['all', '1', '2', '3'].forEach(k => {
+        const btn = document.getElementById('tab-' + k);
+        if (btn) btn.classList.toggle('active', k === mode);
+      });
+      ['1', '2', '3'].forEach(n => {
+        const el = document.getElementById('chart-' + n);
+        if (!el) return;
+        if (mode === 'all' || mode === n) el.classList.remove('hidden-chart');
+        else el.classList.add('hidden-chart');
+      });
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-theme');
+      document.getElementById('themeBtn').textContent = isLight ? '🌙 โหมดมืด' : '☀️ โหมดสว่าง (พิมพ์ PDF)';
+    }
+  </script>
+</body>
+</html>
