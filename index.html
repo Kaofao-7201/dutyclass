@@ -1486,9 +1486,16 @@
     function populateStudentLoginDropdown() {
       const select = document.getElementById('studentSelectDropdown');
       if (!select) return;
-      select.innerHTML = MASTER_STUDENTS.map(s =>
+      const prevVal = select.value;
+      const nextHtml = MASTER_STUDENTS.map(s =>
         `<option value="${s.id}">เลขที่ ${s.no} — ${s.title}${s.name} ${s.surname}</option>`
       ).join('');
+      if (select.innerHTML !== nextHtml) {
+        select.innerHTML = nextHtml;
+      }
+      if (prevVal && MASTER_STUDENTS.some(s => s.id === prevVal)) {
+        select.value = prevVal;
+      }
     }
 
     function switchLoginTab(tab) {
