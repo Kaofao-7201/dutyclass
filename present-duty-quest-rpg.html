@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>นำเสนอโครงงาน — Classroom Duty Quest RPG (ม.2/3 เพาะพันธุ์ปัญญา)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #160509;
+      --bg-grad-1: rgba(225, 29, 72, 0.22);
+      --bg-grad-2: rgba(245, 158, 11, 0.16);
+      --slide-bg: rgba(34, 9, 15, 0.94);
+      --card-bg: rgba(50, 14, 22, 0.88);
+      --sub-bg: rgba(24, 6, 10, 0.85);
+      --border: rgba(255, 185, 198, 0.18);
+      --text: #fff7f8;
+      --sub: #e2cfd4;
+      --muted: #b898a1;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --sky: #38bdf8;
+      --purple: #c084fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, var(--bg-grad-1) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, var(--bg-grad-2) 0%, transparent 48%);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    h1, h2, h3, h4, .font-head { font-family: 'Kanit', 'Sarabun', sans-serif; }
+    code {
+      font-family: Consolas, Monaco, monospace;
+      background: rgba(255,255,255,0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: #fde68a;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(20, 4, 8, 0.96);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #e11d48);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand-txt { font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 700; }
+    .brand-pill {
+      font-family: 'Kanit', sans-serif; font-size: 11px; font-weight: 700;
+      padding: 2px 10px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.4); color: var(--amber);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .slide-counter {
+      font-family: 'Kanit', sans-serif; font-size: 12.5px; font-weight: 700;
+      padding: 5px 12px; border-radius: 10px;
+      background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.4); color: #fecdd3;
+    }
+    .btn {
+      font-family: 'Kanit', sans-serif; font-size: 12.5px; font-weight: 600;
+      padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06); color: var(--text);
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+    .btn.amber { background: linear-gradient(135deg, #f59e0b, #e11d48); border: none; color: #fff; }
+    .btn.emerald { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .btn.sky { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+    .btn.active-note { background: rgba(251, 191, 36, 0.24); border-color: var(--amber); color: #fde68a; }
+
+    /* Deck Area */
+    .deck {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      width: 96%;
+      max-width: 1220px;
+      height: 95%;
+      background: var(--slide-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .slide-cat {
+      font-family: 'Kanit', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 3px;
+    }
+    .slide-title { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .slide-sub { font-size: 13px; color: var(--muted); }
+
+    /* Grid & Cards */
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .flex1 { flex: 1; }
+    @media (max-width: 920px) {
+      .g3, .g4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .g2, .g3, .g4 { grid-template-columns: 1fr; }
+      .slide { padding: 16px; }
+      .slide-title { font-size: 19px; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card.t-amber { border-top: 3px solid var(--amber); }
+    .card.t-rose { border-top: 3px solid var(--rose); }
+    .card.t-emerald { border-top: 3px solid var(--emerald); }
+    .card.t-sky { border-top: 3px solid var(--sky); }
+    .card.t-purple { border-top: 3px solid var(--purple); }
+    .card.l-amber { border-left: 4px solid var(--amber); }
+    .card.l-emerald { border-left: 4px solid var(--emerald); }
+    .card.l-sky { border-left: 4px solid var(--sky); }
+    .card.l-rose { border-left: 4px solid var(--rose); }
+
+    .badge {
+      align-self: flex-start;
+      font-family: 'Kanit', sans-serif;
+      font-size: 10.5px; font-weight: 700;
+      padding: 2px 9px; border-radius: 7px;
+      letter-spacing: 0.4px;
+    }
+    .b-amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .b-rose { background: rgba(251, 113, 133, 0.18); color: var(--rose); }
+    .b-emerald { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+    .b-sky { background: rgba(56, 189, 248, 0.18); color: var(--sky); }
+    .b-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); }
+
+    .card h3 { font-size: 16.5px; font-weight: 700; color: #fff; }
+    .card p, .card li { font-size: 13.5px; color: var(--sub); line-height: 1.55; }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .card b { color: #fff; }
+
+    /* Cover specifics */
+    .cover { justify-content: center; align-items: center; text-align: center; gap: 14px; }
+    .cover-h1 { font-size: 40px; font-weight: 800; line-height: 1.18; color: #fff; }
+    .cover-sub { font-size: 16px; color: var(--amber); font-weight: 600; }
+    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .pill {
+      background: var(--sub-bg); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; color: var(--sub); font-weight: 600;
+    }
+
+    /* Tables */
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+    table.tbl th, table.tbl td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.tbl th {
+      font-family: 'Kanit', sans-serif;
+      background: rgba(255,255,255,0.06);
+      color: var(--amber);
+      font-weight: 700;
+    }
+    table.tbl td { color: var(--sub); }
+
+    /* Speaker Notes Drawer inside Slide */
+    .speaker-note {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    body.show-notes .speaker-note { display: block; }
+    .speaker-note strong { color: var(--amber); font-family: 'Kanit', sans-serif; }
+
+    /* Architecture SVG */
+    .svg-box {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    svg text { font-family: 'Sarabun', 'Kanit', sans-serif; }
+
+    /* Bottom Bar */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 20px;
+      background: rgba(20, 4, 8, 0.96);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 50;
+    }
+    .dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .dot {
+      width: 24px; height: 24px; border-radius: 7px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+      color: var(--muted); font-family: 'Kanit', sans-serif; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .dot.active { background: linear-gradient(135deg, #f59e0b, #e11d48); color: #fff; border-color: transparent; }
+
+    /* Print / Save PDF */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body {
+        height: auto !important; overflow: visible !important;
+        background: #ffffff !important; color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .topbar, .bottombar, .speaker-note { display: none !important; }
+      .deck { display: block !important; padding: 0 !important; overflow: visible !important; }
+      .slide {
+        position: relative !important; opacity: 1 !important; transform: none !important;
+        pointer-events: auto !important;
+        width: 100% !important; max-width: 100% !important; height: 185mm !important;
+        margin: 0 0 8mm 0 !important;
+        background: #1b060b !important; color: #fff7f8 !important;
+        box-shadow: none !important;
+        page-break-after: always !important; break-after: page !important;
+        overflow: hidden !important;
+      }
+      .slide:last-child { page-break-after: auto !important; break-after: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚔️</div>
+      <div>
+        <div class="brand-txt">Classroom Duty Quest RPG • Presentation Deck</div>
+      </div>
+      <span class="brand-pill">โครงงานเพาะพันธุ์ปัญญา ม.2/3</span>
+    </div>
+
+    <div class="top-actions">
+      <span class="slide-counter" id="slideCounter">SLIDE 01 / 12</span>
+      <button class="btn" id="notesBtn" onclick="toggleNotes()">📝 โพยคำพูด (ปิด)</button>
+      <a href="index.html" target="_blank" class="btn amber">⚔️ เปิดแอปจริง</a>
+      <a href="flowchart-พพปญ-ใหม่.html" target="_blank" class="btn emerald">📊 เปิด Flowchart</a>
+      <button class="btn sky" onclick="window.print()">🖨️ บันทึก PDF</button>
+      <button class="btn" onclick="toggleFullScreen()">⛶ เต็มจอ</button>
+    </div>
+  </header>
+
+  <!-- Slide Deck -->
+  <main class="deck">
+
+    <!-- ==================== SLIDE 1: COVER ==================== -->
+    <section class="slide cover active" data-slide="1">
+      <span class="brand-pill" style="font-size:13px; padding:4px 14px;">✨ โครงงานเพาะพันธุ์ปัญญา • ระดับชั้นมัธยมศึกษาปีที่ 2/3</span>
+      <h1 class="cover-h1">Classroom Duty Quest RPG</h1>
+      <p class="cover-sub">ระบบสุ่มเวรทำความสะอาดประจำวัน 28 คน พร้อมฐานข้อมูลคลาวด์ และแนวคิด Gamification</p>
+
+      <div class="pills">
+        <span class="pill">⚔️ สุ่มเวรไม่ซ้ำ 28 คน (14 คู่/รอบ)</span>
+        <span class="pill">📸 ถ่ายรูปสด + อัปโหลด Google Drive</span>
+        <span class="pill">🔐 ฐานข้อมูล Users เข้ารหัส SHA-256</span>
+        <span class="pill">🏆 ระบบ EXP / Lv.1–6 / Hall of Fame</span>
+        <span class="pill">💰 ต้นทุนพัฒนาและใช้งาน 0 บาท</span>
+      </div>
+
+      <div class="g2" style="width:100%; max-width:860px; text-align:left; margin-top:8px;">
+        <div class="card l-amber">
+          <span class="badge b-amber">คณะผู้จัดทำ (ม.2/3)</span>
+          <ul>
+            <li><b>ด.ช. กันตพัศ บุญพิทักษ์ทรัพย์</b> (เลขที่ 1)</li>
+            <li><b>ด.ช. คุณากร เย็นคงคา</b> (เลขที่ 2)</li>
+            <li><b>ด.ช. สขภณ มิ่งภัทรพล</b> (เลขที่ 12)</li>
+            <li><b>ด.ช. กรธัช นิธิประภา</b> (เลขที่ 20)</li>
+          </ul>
+        </div>
+        <div class="card l-emerald">
+          <span class="badge b-emerald">คุณครูที่ปรึกษา &amp; ช่องทางใช้งานจริง</span>
+          <ul>
+            <li><b>คุณครูตุลา</b> และ <b>คุณครูฐิติรัตน์</b></li>
+            <li><b>Web App ออนไลน์:</b> <code>kaofao-7201.github.io/dutyclass</code></li>
+            <li><b>Source Code:</b> <code>github.com/Kaofao-7201/dutyclass</code></li>
+            <li><b>ฐานข้อมูลกลาง:</b> Google Sheets + Google Drive</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 1:</strong> "สวัสดีคณะกรรมการทุกท่านครับ พวกเราจากชั้น ม.2/3 ขอนำเสนอโครงงาน Classroom Duty Quest RPG ซึ่งเป็นเว็บแอปจัดการเวรทำความสะอาดห้องเรียนที่นำแนวคิดเกม RPG มาผสมกับการซิงก์ข้อมูลบนคลาวด์แบบเรียลไทม์ โดยพัฒนาและใช้งานจริงด้วยต้นทุน 0 บาทครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: PROBLEM & OBJECTIVES ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">01 • Background &amp; Objectives</div>
+          <h2 class="slide-title">🎯 ที่มาของปัญหาและวัตถุประสงค์ของโครงงาน</h2>
+        </div>
+        <span class="slide-sub">เปลี่ยน "หน้าที่น่าเบื่อ" ให้เป็น "ภารกิจ RPG ที่วัดผลได้จริง"</span>
+      </div>
+
+      <div class="g2 flex1">
+        <div class="card t-rose">
+          <span class="badge b-rose">ปัญหาที่พบจริงในห้องเรียน ม.2/3</span>
+          <h3>ทำไมตารางเวรแบบกระดาษถึงไม่ได้ผล?</h3>
+          <ul>
+            <li><b>ลืมเวรและเกี่ยงหน้าที่:</b> ตารางเวรตายตัวทำให้นักเรียนจำวันไม่ได้ หรือรู้สึกไม่ยุติธรรมเมื่อเพื่อนลาป่วย</li>
+            <li><b>ขาดแรงจูงใจและส่งงานล่าช้า:</b> ไม่มีระบบจับเวลาหรือรางวัล ทำให้เริ่มทำเวรช้าและห้องไม่สะอาดก่อนปิดห้อง</li>
+            <li><b>ภาระการตรวจของครู:</b> คุณครูต้องเดินตรวจทุกเย็น ไม่มีหลักฐานภาพถ่ายและเวลาส่งงานที่ตรวจสอบย้อนหลังได้</li>
+            <li><b>ปัญหาข้อมูลกระจาย:</b> ถ้าจดลงกระดาษหรือเก็บแค่ในเครื่องเดียว ครูและนักเรียนดูข้อมูลพร้อมกันไม่ได้</li>
+          </ul>
+        </div>
+
+        <div class="card t-emerald">
+          <span class="badge b-emerald">วัตถุประสงค์ &amp; เป้าหมายระบบใหม่</span>
+          <h3>สิ่งที่ Classroom Duty Quest RPG เข้ามาแก้</h3>
+          <ul>
+            <li><b>สุ่มเวรยุติธรรม 100%:</b> สุ่มนักเรียน 28 คนวันละ 2 คนแบบไม่ซ้ำรอบ (ครบ 14 คู่จึงวนใหม่) และยกเลิก/สุ่มคนแทนได้ทันที</li>
+            <li><b>สร้างแรงจูงใจด้วย Gamification:</b> ส่งภาพไวใน 15 นาทีได้โบนัส EXP อัปเลเวล 1–6 ปลดล็อกอวตาร กรอบ RGB และขึ้น Hall of Fame</li>
+            <li><b>ติดตามงานแบบ Real-Time ภายใน 1 ชม.:</b> มีนาฬิกานับถอยหลังและแจ้งเตือนคุณครูอัตโนมัติเมื่อเกินกำหนด</li>
+            <li><b>ฐานข้อมูลกลางออนไลน์ฟรี 100%:</b> ซิงก์คะแนน รูปถ่าย และบัญชีผู้ใช้ผ่าน Google Sheets + Google Drive</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 2:</strong> "จุดเริ่มต้นของโครงงานมาจากปัญหาจริงในห้อง ม.2/3 ครับ คือตารางเวรกระดาษมักมีคนลืม ทำไม่ทัน และครูต้องเดินตรวจเองทุกวัน พวกเราจึงออกแบบระบบใหม่ที่ทั้งสุ่มอย่างยุติธรรม เก็บหลักฐานรูปถ่ายได้ภายใน 1 ชั่วโมง และใส่ระบบสะสมแต้ม EXP แบบเกม RPG เพื่อเปลี่ยนให้เพื่อน ๆ อยากรีบทำเวรให้เสร็จไวขึ้นครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: TECH STACK (HOW MANY PROGRAMS) ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">02 • Tools &amp; Tech Stack Overview</div>
+          <h2 class="slide-title">🧰 สรุปเครื่องมือและโปรแกรมที่ใช้ทั้งหมด (6 กลุ่มหลัก • ต้นทุน 0 บาท)</h2>
+        </div>
+        <span class="slide-sub">ตอบคำถามกรรมการได้ครบ: "ใช้อะไรสร้าง? แต่ละโปรแกรมทำหน้าที่อะไร?"</span>
+      </div>
+
+      <div class="g3 flex1">
+        <div class="card t-amber">
+          <span class="badge b-amber">1. IDE &amp; AI DEVELOPMENT</span>
+          <h3>Antigravity IDE + Gemini AI</h3>
+          <p>ใช้เป็นสภาพแวดล้อมเขียนโค้ด วางโครงสร้างระบบ ตรวจสอบ Syntax, ไล่แก้บั๊ก (Debug) และช่วยออกแบบ UI/UX รวมถึงจัดทำผังงาน Flowchart</p>
+        </div>
+
+        <div class="card t-sky">
+          <span class="badge b-sky">2. FRONTEND WEB &amp; PWA</span>
+          <h3>HTML5 + Tailwind CSS + JS</h3>
+          <p>สร้างเว็บแอปแบบ Single-File (`index.html`) ใช้งานได้ทั้งคอม iPad และมือถือ พร้อม PWA (`manifest.json`, `sw.js`), กล้องสด (`WebRTC`), ย่อภาพ (`Canvas`) และเสียงเกม (`Web Audio API`)</p>
+        </div>
+
+        <div class="card t-emerald">
+          <span class="badge b-emerald">3. CLOUD DATABASE</span>
+          <h3>Google Sheets (4 ตาราง)</h3>
+          <p>ทำหน้าที่เป็นฐานข้อมูลกลางเก็บ <b>Users</b> (บัญชี 30 คน), <b>Scores</b> (คะแนน EXP/เลเวล), <b>History</b> (ประวัติส่งงาน) และ <b>State</b> (สถานะรอบสุ่ม) ครูเปิดดูใน Excel/Sheets ได้ทันที</p>
+        </div>
+
+        <div class="card t-purple">
+          <span class="badge b-purple">4. BACKEND API SERVER</span>
+          <h3>Google Apps Script (Code.gs)</h3>
+          <p>ทำหน้าที่เป็น Web API กลาง (`doGet`/`doPost`) ตรวจล็อกอินฝั่ง Server ด้วย <b>SHA-256</b>, ป้องกันข้อมูลชนด้วย <code>LockService</code> และจัดการอัปโหลดรูปภาพ</p>
+        </div>
+
+        <div class="card t-rose">
+          <span class="badge b-rose">5. CLOUD FILE STORAGE</span>
+          <h3>Google Drive</h3>
+          <p>สร้างโฟลเดอร์ <code>SmartDuty_Photos</code> อัตโนมัติ เก็บภาพถ่ายหลักฐานเป็นไฟล์ `.jpg` จริงแล้วส่งลิงก์กลับมาแสดงบนเว็บ แก้ปัญหาหน่วยความจำเบราว์เซอร์เต็ม</p>
+        </div>
+
+        <div class="card t-sky">
+          <span class="badge b-sky">6. HOSTING &amp; VERSION CONTROL</span>
+          <h3>Git + GitHub Pages (+ Python)</h3>
+          <p>ใช้ <b>Git</b> ควบคุมเวอร์ชัน เผยแพร่เว็บออนไลน์ผ่าน <b>GitHub Pages</b> ให้เข้าจากมือถือได้ทุกที่ และใช้ <b>Python HTTP Server</b> + ไฟล์ <code>.bat</code> สำหรับเปิดรันทดสอบในเครื่อง</p>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 3:</strong> "ถ้าถามว่าโครงงานนี้ใช้กี่โปรแกรม พวกเราใช้ทั้งหมด 6 กลุ่มเครื่องมือหลักครับ และทุกตัวฟรี 100% — เริ่มจากเขียนโค้ดบน Antigravity IDE ด้วย HTML/CSS/JavaScript, ใช้ Google Apps Script เป็นเซิร์ฟเวอร์ API, เก็บฐานข้อมูล 4 ตารางใน Google Sheets, เก็บไฟล์รูปใน Google Drive และนำขึ้นออนไลน์ผ่าน Git และ GitHub Pages ครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: SYSTEM ARCHITECTURE ==================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">03 • System Architecture</div>
+          <h2 class="slide-title">⚙️ สถาปัตยกรรมระบบแบบ Full-Stack (การทำงานร่วมกันของทุกส่วน)</h2>
+        </div>
+        <span class="slide-sub">ทุกเครื่องซิงก์ข้อมูลตรงกันแบบ Auto-Sync ทุก 12 วินาที + ทำงาน Offline Fallback ได้</span>
+      </div>
+
+      <div class="svg-box flex1">
+        <svg viewBox="0 0 1040 365" style="width:100%; max-width:1020px; height:auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+            </marker>
+          </defs>
+
+          <!-- Layer 1: Client Devices -->
+          <rect x="16" y="20" width="285" height="325" rx="16" fill="#2b0a12" stroke="#38bdf8" stroke-width="2"/>
+          <text x="158" y="48" text-anchor="middle" fill="#38bdf8" font-weight="700" font-size="15">1. FRONTEND (GitHub Pages / PWA)</text>
+
+          <rect x="34" y="66" width="249" height="62" rx="10" fill="#180509" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="158" y="90" text-anchor="middle" fill="#fff" font-weight="700" font-size="13.5">👨‍🏫 เครื่องคุณครู / จอหน้าห้อง</text>
+          <text x="158" y="110" text-anchor="middle" fill="#cbd5e1" font-size="11.5">สุ่มเวร • ยกเลิก • ปรับ EXP • รับแจ้งเตือน 1 ชม.</text>
+
+          <rect x="34" y="142" width="249" height="62" rx="10" fill="#180509" stroke="#34d399" stroke-width="1.5"/>
+          <text x="158" y="166" text-anchor="middle" fill="#fff" font-weight="700" font-size="13.5">🎓 มือถือนักเรียน (28 คน)</text>
+          <text x="158" y="186" text-anchor="middle" fill="#cbd5e1" font-size="11.5">ล็อกอิน • ถ่ายรูป/กล้องสด • แต่งอวตาร/ฉายา</text>
+
+          <rect x="34" y="218" width="249" height="108" rx="10" fill="#180509" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="158" y="242" text-anchor="middle" fill="#fda4af" font-weight="700" font-size="13">Browser APIs ใน index.html</text>
+          <text x="158" y="263" text-anchor="middle" fill="#e2cfd4" font-size="11.5">• HTML5 Canvas ย่อภาพ 800px JPEG 70%</text>
+          <text x="158" y="282" text-anchor="middle" fill="#e2cfd4" font-size="11.5">• WebRTC (กล้องสด) &amp; Web Audio (เสียง)</text>
+          <text x="158" y="301" text-anchor="middle" fill="#e2cfd4" font-size="11.5">• Service Worker + localStorage (Offline)</text>
+
+          <!-- Arrows 1 <-> 2 -->
+          <line x1="301" y1="130" x2="375" y2="130" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#pa)"/>
+          <text x="338" y="118" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">POST JSON</text>
+          <text x="338" y="148" text-anchor="middle" fill="#94a3b8" font-size="10">(text/plain)</text>
+
+          <line x1="375" y1="225" x2="301" y2="225" stroke="#34d399" stroke-width="2.5" marker-end="url(#pa)"/>
+          <text x="338" y="213" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">GET Sync</text>
+          <text x="338" y="243" text-anchor="middle" fill="#94a3b8" font-size="10">ทุก 12 วินาที</text>
+
+          <!-- Layer 2: Google Apps Script -->
+          <rect x="377" y="20" width="285" height="325" rx="16" fill="#240b29" stroke="#c084fc" stroke-width="2"/>
+          <text x="519" y="48" text-anchor="middle" fill="#c084fc" font-weight="700" font-size="15">2. BACKEND API (Apps Script v2)</text>
+
+          <rect x="395" y="68" width="249" height="60" rx="10" fill="#150618" stroke="#c084fc" stroke-width="1.3"/>
+          <text x="519" y="92" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">🔐 Auth &amp; Security Engine</text>
+          <text x="519" y="111" text-anchor="middle" fill="#cbd5e1" font-size="11.5">action: login / changePassword (SHA-256)</text>
+
+          <rect x="395" y="142" width="249" height="60" rx="10" fill="#150618" stroke="#c084fc" stroke-width="1.3"/>
+          <text x="519" y="166" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">🔄 State &amp; Concurrency Engine</text>
+          <text x="519" y="185" text-anchor="middle" fill="#cbd5e1" font-size="11.5">LockService + แบ่ง Chunk 40k ตัวอักษร</text>
+
+          <rect x="395" y="216" width="249" height="60" rx="10" fill="#150618" stroke="#c084fc" stroke-width="1.3"/>
+          <text x="519" y="240" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">📸 Media Upload Pipeline</text>
+          <text x="519" y="259" text-anchor="middle" fill="#cbd5e1" font-size="11.5">แปลง Base64 → ไฟล์ .jpg ลง Drive + คืน URL</text>
+
+          <rect x="395" y="290" width="249" height="38" rx="8" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="1"/>
+          <text x="519" y="314" text-anchor="middle" fill="#6ee7b7" font-weight="700" font-size="12">ไม่ส่งคอลัมน์รหัสผ่านกลับไปฝั่งเว็บ 100%</text>
+
+          <!-- Arrows 2 -> 3 -->
+          <line x1="662" y1="125" x2="734" y2="125" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#pa)"/>
+          <line x1="662" y1="265" x2="734" y2="265" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#pa)"/>
+
+          <!-- Layer 3: Google Sheets & Drive -->
+          <rect x="736" y="20" width="288" height="195" rx="16" fill="#08241d" stroke="#34d399" stroke-width="2"/>
+          <text x="880" y="48" text-anchor="middle" fill="#34d399" font-weight="700" font-size="15">3A. GOOGLE SHEETS (4 ชีต)</text>
+          <text x="756" y="78" fill="#fff" font-size="12.5" font-weight="700">• Users:</text>
+          <text x="815" y="78" fill="#cbd5e1" font-size="12">30 บัญชี (ครู 2 + นร. 28) + SHA-256</text>
+          <text x="756" y="108" fill="#fff" font-size="12.5" font-weight="700">• Scores:</text>
+          <text x="822" y="108" fill="#cbd5e1" font-size="12">ตาราง EXP / Lv / Streak (ครูดูง่าย)</text>
+          <text x="756" y="138" fill="#fff" font-size="12.5" font-weight="700">• History:</text>
+          <text x="824" y="138" fill="#cbd5e1" font-size="12">ประวัติเวร + ลิงก์รูปถ่าย Drive</text>
+          <text x="756" y="168" fill="#fff" font-size="12.5" font-weight="700">• State:</text>
+          <text x="814" y="168" fill="#cbd5e1" font-size="12">JSON รอบสุ่มปัจจุบัน (Chunked)</text>
+          <text x="880" y="198" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">ไฟล์: "Smart Duty RPG ม.2/3"</text>
+
+          <rect x="736" y="230" width="288" height="115" rx="16" fill="#291906" stroke="#fbbf24" stroke-width="2"/>
+          <text x="880" y="258" text-anchor="middle" fill="#fbbf24" font-weight="700" font-size="15">3B. GOOGLE DRIVE STORAGE</text>
+          <text x="880" y="286" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">📁 โฟลเดอร์ SmartDuty_Photos</text>
+          <text x="880" y="308" text-anchor="middle" fill="#cbd5e1" font-size="11.5">เก็บไฟล์ภาพหลักฐาน .jpg แยกตามเลขที่และเวลา</text>
+          <text x="880" y="328" text-anchor="middle" fill="#fde68a" font-size="11.5">แสดงพรีวิวบนหน้าเว็บผ่าน Drive Thumbnail URL</text>
+        </svg>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 4:</strong> "ภาพนี้แสดงการทำงานครบวงจรทั้ง 3 ชั้นครับ ฝั่งซ้ายคือหน้าเว็บที่ครูและนักเรียนเปิดจากคอมหรือมือถือ ส่งคำขอไปที่ชั้นกลางคือ Google Apps Script เพื่อตรวจสอบรหัสผ่าน บันทึกข้อมูล และอัปโหลดรูป จากนั้นชั้นขวาคือ Google Sheets 4 ชีต และโฟลเดอร์รูปใน Google Drive ทำให้ทุกเครื่องเห็นข้อมูลเดียวกันอัตโนมัติทุก 12 วินาทีครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: DATABASE DESIGN ==================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">04 • Cloud Database Design</div>
+          <h2 class="slide-title">🗄️ โครงสร้างฐานข้อมูล 4 ตารางใน Google Sheets</h2>
+        </div>
+        <span class="slide-sub">แยกข้อมูลสำหรับ "คนอ่าน (ครู)" และ "ระบบอ่าน (Sync)" อย่างเป็นระเบียบ</span>
+      </div>
+
+      <div class="g2 flex1">
+        <div class="card t-emerald">
+          <span class="badge b-emerald">TABLE 1 • USERS (ฐานข้อมูลผู้ใช้ 30 บัญชี)</span>
+          <h3>ชีต Users — จัดการบัญชีครูและนักเรียน</h3>
+          <p><code>role | username | no | prefix | fname | lname | gender | password | active | lastLogin</code></p>
+          <ul>
+            <li>รองรับครูหลายคน (<b>คุณครูตุลา</b>, <b>คุณครูฐิติรัตน์</b>) และนักเรียน <b>28 คน</b></li>
+            <li>รหัสผ่านเก็บแบบแฮช <code>sha256:...</code> และบันทึกเวลาล็อกอินล่าสุด</li>
+            <li><b>จุดเด่น:</b> ครูเพิ่ม/ลบนักเรียน หรือพิมพ์รหัสใหม่เพื่อรีเซ็ตในชีตได้โดยไม่ต้องแก้โค้ด</li>
+          </ul>
+        </div>
+
+        <div class="card t-amber">
+          <span class="badge b-amber">TABLE 2 • SCORES (ตารางสรุปคะแนน)</span>
+          <h3>ชีต Scores — แดชบอร์ดคะแนนสำหรับคุณครู</h3>
+          <p><code>เลขที่ | รหัส | ชื่อ-สกุล | เลเวล | ฉายา | EXP | ทำเวร | ตรงเวลา | Streak | อวตาร</code></p>
+          <ul>
+            <li>อัปเดตอัตโนมัติทุกครั้งที่มีการส่งงานหรือคุณครูให้โบนัส EXP</li>
+            <li>คุณครูสามารถเปิดดูสถิติ ทำกราฟ หรือนำไปใช้ประกอบคะแนนจิตพิสัยได้ทันที</li>
+            <li>รองรับปุ่ม <b>Export CSV (UTF-8 BOM)</b> เปิดใน Excel ภาษาไทยไม่เพี้ยน</li>
+          </ul>
+        </div>
+
+        <div class="card t-sky">
+          <span class="badge b-sky">TABLE 3 • HISTORY (ประวัติภารกิจ &amp; รูป)</span>
+          <h3>ชีต History — หลักฐานตรวจสอบย้อนหลัง</h3>
+          <p><code>รหัสภารกิจ | รอบที่ | เวลาสุ่ม | คู่เวร 1 | สถานะ | EXP | ลิงก์รูป Drive | คู่เวร 2 ...</code></p>
+          <ul>
+            <li>บันทึกทุกครั้งที่มีการสุ่มเวร แสดงสถานะ <i>ส่งแล้ว / รอส่งภาพ / ยกเลิกแล้ว</i></li>
+            <li>แนบลิงก์รูปถ่ายจริงบน Google Drive คลิกเปิดดูภาพขนาดเต็มย้อนหลังได้ทุกวัน</li>
+          </ul>
+        </div>
+
+        <div class="card t-purple">
+          <span class="badge b-purple">TABLE 4 • STATE (ซิงก์สถานะระบบ)</span>
+          <h3>ชีต State — ซิงก์ข้ามเครื่องแบบ Chunking</h3>
+          <p><code>key | value (JSON chunk) | updatedAt</code></p>
+          <ul>
+            <li>เก็บสถานะรอบสุ่ม (`cycle`), รายชื่อที่สุ่มแล้ว (`assignedIds`), คู่เวรปัจจุบัน และโปรไฟล์</li>
+            <li>แบ่งข้อมูล JSON ก้อนละ <b>40,000 ตัวอักษร</b> อัตโนมัติ ไม่ชนลิมิต 50,000 ตัวอักษร/เซลล์</li>
+            <li><b>ตัดรหัสผ่านออก 100%</b> ก่อนส่งกลับไปหน้าเว็บ</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 5:</strong> "เราออกแบบฐานข้อมูลบน Google Sheets แยกเป็น 4 ชีตอย่างเป็นระบบครับ ชีต Users เก็บบัญชีและรหัสผ่านแบบแฮช, ชีต Scores สรุปคะแนนและเลเวลให้ครูใช้งานต่อได้ทันที, ชีต History เก็บประวัติพร้อมลิงก์รูปถ่ายบน Drive และชีต State เก็บ JSON กลางพร้อมเทคนิคแบ่ง Chunk เพื่อไม่ให้เกินขีดจำกัดความยาวเซลล์ของ Google Sheets ครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: SECURITY & ACCESS CONTROL ==================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">05 • Security &amp; Role-Based Access Control</div>
+          <h2 class="slide-title">🔐 ระบบความปลอดภัยและการล็อกสิทธิ์ผู้ใช้งาน (RBAC)</h2>
+        </div>
+        <span class="slide-sub">ป้องกันการแอบดูรหัสผ่านและการส่งงานแทนเพื่อนในห้องเรียน</span>
+      </div>
+
+      <div class="g3 flex1">
+        <div class="card t-purple">
+          <span class="badge b-purple">SERVER-SIDE AUTH</span>
+          <h3>เข้ารหัส SHA-256 + Salt</h3>
+          <ul>
+            <li>ตรวจสอบรหัสผ่านฝั่ง <b>Google Apps Script</b> แทนการเช็กในไฟล์ HTML</li>
+            <li>แฮชรหัสผ่านด้วย <code>SHA-256 + Salt</code> ไม่เก็บรหัสเปลือย และไม่ส่งรหัสกลับไปฝั่งเบราว์เซอร์</li>
+            <li>ทั้งครูและนักเรียนกด <b>🔑 เปลี่ยนรหัสผ่าน</b> ของตัวเองได้ (ต้องยืนยันรหัสเดิมก่อน)</li>
+          </ul>
+        </div>
+
+        <div class="card t-amber">
+          <span class="badge b-amber">GUILD MASTER (คุณครู)</span>
+          <h3>สิทธิ์ผู้ดูแลระบบเต็มรูปแบบ</h3>
+          <ul>
+            <li>กดสุ่มคู่เวร 2 คน และรีเซ็ตรอบการสุ่ม</li>
+            <li>ยกเลิกการสุ่มทั้งคู่ / ยกเลิกเฉพาะคน / สุ่มตัวแทน 1 คน</li>
+            <li>ให้โบนัสหรือหัก EXP พิเศษ (<code>+5 / +15 / -5 EXP</code>)</li>
+            <li>รับแบนเนอร์แดงและเสียงแจ้งเตือนเมื่อเกิน 1 ชม. + ส่งออก CSV</li>
+          </ul>
+        </div>
+
+        <div class="card t-emerald">
+          <span class="badge b-emerald">STUDENT LOCK (นักเรียน)</span>
+          <h3>ล็อกสิทธิ์เฉพาะบัญชีตนเอง</h3>
+          <ul>
+            <li><b>ห้ามส่งงานแทนเพื่อน:</b> ปุ่มถ่ายรูป/กล้องสดจะเปิดเฉพาะช่องที่ตรงกับรหัสผู้ล็อกอิน</li>
+            <li><b>ห้ามแกล้งแก้โปรไฟล์เพื่อน:</b> เปลี่ยนอวตารและฉายาได้เฉพาะบัญชีของตนเอง (ดูโปรไฟล์เพื่อนแบบอ่านอย่างเดียว)</li>
+            <li><b>บังคับ Login ทุกครั้งที่เปิดเว็บ:</b> ไม่จำ Session ค้างในคอมส่วนกลางหน้าห้อง</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 6:</strong> "ด้านความปลอดภัย เราคิดถึงการใช้งานจริงในห้องเรียนครับ เช่น ถ้าใช้คอมส่วนกลางหน้าห้อง ระบบจะบังคับเข้าหน้า Login ทุกครั้งไม่จำค้างไว้ รหัสผ่านถูกตรวจและแฮชด้วย SHA-256 ฝั่งเซิร์ฟเวอร์ และฝั่งนักเรียนถูกล็อกสิทธิ์ให้ส่งรูปและแต่งตัวละครได้เฉพาะของตัวเองเท่านั้น ป้องกันการแกล้งเพื่อนหรือส่งงานแทนกันครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: FAIR RANDOMIZER ==================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">06 • Fair Rotation Algorithm</div>
+          <h2 class="slide-title">🎲 อัลกอริทึมสุ่มเวรไม่ซ้ำ 28 คน &amp; การจัดการหน้างานจริง</h2>
+        </div>
+        <span class="slide-sub">ยุติธรรม 100% + ยืดหยุ่นเมื่อมีนักเรียนลาป่วยหรือติดภารกิจ</span>
+      </div>
+
+      <div class="g2 flex1">
+        <div class="card l-sky">
+          <span class="badge b-sky">NO-REPEAT POOL ALGORITHM</span>
+          <h3>หลักการสุ่มแบบไม่ซ้ำในรอบ (14 คู่ / 28 คน)</h3>
+          <ul>
+            <li><b>ขั้นที่ 1 คัดกรอง:</b> นำรายชื่อทั้ง 28 คนมาตัดคนที่อยู่ใน <code>assignedIds</code> ของรอบนั้นออก</li>
+            <li><b>ขั้นที่ 2 สุ่ม 2 คน:</b> สุ่มแบบไม่คืนที่ (Without Replacement) จากกลุ่มที่เหลือพร้อมแอนิเมชันสล็อต เสียงสังเคราะห์ และพลุ Confetti</li>
+            <li><b>ขั้นที่ 3 เริ่มภารกิจ:</b> บันทึกเวลาเริ่มต้น (Timestamp) เพื่อนับถอยหลัง 60 นาที และซิงก์ขึ้น Google Sheets ทันที</li>
+            <li><b>ขั้นที่ 4 ครบรอบ:</b> เมื่อครบ 14 คู่ (28 คน) จะแสดงหน้าฉลองและเริ่มรอบใหม่ โดย <b>คงคะแนน EXP และเลเวลเดิมไว้ครบ</b></li>
+          </ul>
+        </div>
+
+        <div class="card l-rose">
+          <span class="badge b-rose">REAL-CLASSROOM FLEXIBILITY</span>
+          <h3>แก้ปัญหาหน้างานจริง: ยกเลิก &amp; สุ่มตัวแทน</h3>
+          <ul>
+            <li><b>ยกเลิกการสุ่มทั้งคู่:</b> กรณีสุ่มผิดวันหรือหยุดเรียน ระบบคืนสิทธิ์ทั้ง 2 คนกลับเข้าตารางรอสุ่มและลบประวัติรอบนั้น</li>
+            <li><b>ยกเลิกเฉพาะคนเดียว:</b> กรณีคนหนึ่งลาป่วย สามารถกด <i>"ยกเลิกคนนี้"</i> เพื่อคืนสิทธิ์เฉพาะคนนั้น โดยเพื่อนอีกคนยังทำเวรต่อได้ตามปกติ</li>
+            <li><b>สุ่มตัวแทนทันที:</b> กดปุ่ม <i>"สุ่มคนใหม่มาแทนที่"</i> เพื่อสุ่ม 1 คนจากรายชื่อที่เหลือเสียบแทนช่องที่ว่าง</li>
+            <li><b>Rollback EXP อัตโนมัติ:</b> หากมีการยกเลิกหลังส่งงาน ระบบจะหักคืน EXP และสถิติให้ถูกต้องเสมอ</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 7:</strong> "จุดเด่นของตัวสุ่มเราคือไม่ได้แค่สุ่มมั่ว ๆ ครับ แต่เป็น No-Repeat Randomizer ที่รับประกันว่าทุกคนใน 28 คนจะได้ทำเท่ากันครบ 14 คู่ก่อนเริ่มรอบใหม่ และเรายังคิดเผื่อสถานการณ์จริงในโรงเรียนไว้ด้วย เช่น ถ้าสุ่มโดนคนที่ลาป่วย ครูสามารถกดยกเลิกเฉพาะคนนั้นแล้วสุ่มตัวแทนมาเสียบแทนได้ทันที โดยไม่กระทบเพื่อนอีกคนครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: PHOTO PROOF & 1-HOUR TIMER ==================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">07 • Photo Verification &amp; 1-Hour SLA</div>
+          <h2 class="slide-title">📸 ระบบส่งหลักฐานภาพถ่ายสด บีบอัดภาพ และแจ้งเตือนเกิน 1 ชม.</h2>
+        </div>
+        <span class="slide-sub">ถ่ายง่าย ส่งไว ประหยัดพื้นที่ และตรวจสอบย้อนหลังได้จริง</span>
+      </div>
+
+      <div class="g3 flex1">
+        <div class="card t-sky">
+          <span class="badge b-sky">DUAL CAPTURE</span>
+          <h3>ถ่ายภาพได้ 2 รูปแบบ</h3>
+          <ul>
+            <li><b>กล้องมือถือ / เลือกไฟล์:</b> ใช้ <code>capture="environment"</code> เปิดกล้องหลังมือถือถ่ายได้ทันที</li>
+            <li><b>กล้องสดผ่านเบราว์เซอร์:</b> ใช้ <code>WebRTC getUserMedia()</code> เปิดกล้องโน้ตบุ๊ก/iPad ถ่ายสดหน้าห้องได้เลย</li>
+            <li>คลิกที่ภาพตัวอย่างเพื่อขยายดูขนาดเต็ม พร้อมเวลาที่ส่งและคะแนน EXP ที่ได้</li>
+          </ul>
+        </div>
+
+        <div class="card t-emerald">
+          <span class="badge b-emerald">CANVAS + GOOGLE DRIVE</span>
+          <h3>บีบอัดภาพอัตโนมัติ &amp; เก็บบนคลาวด์</h3>
+          <ul>
+            <li>ย่อความกว้างภาพสูงสุด <b>800px</b> และบีบอัดเป็น <b>JPEG 70%</b> ด้วย HTML5 Canvas ก่อนส่ง</li>
+            <li>อัปโหลดเป็นไฟล์ <code>.jpg</code> จริงลงโฟลเดอร์ <b>SmartDuty_Photos</b> ใน Google Drive</li>
+            <li>เก็บเฉพาะ <b>URL รูปภาพ</b> แทนข้อมูลภาพขนาดใหญ่ ทำให้เว็บเร็วและไม่เต็มโควต้า 5MB</li>
+          </ul>
+        </div>
+
+        <div class="card t-rose">
+          <span class="badge b-rose">OVERDUE ALERT SYSTEM</span>
+          <h3>จับเวลา 60 นาที &amp; แจ้งเตือนคุณครู</h3>
+          <ul>
+            <li>แถบจับเวลาสดอัปเดตทุก 1 วินาที แสดงช่วงโบนัสความไว 15 นาทีแรก</li>
+            <li><b>เมื่อเกิน 60 นาทีแล้วยังไม่ส่ง:</b> แสดงแบนเนอร์สีแดงกะพริบ + เสียงเตือน (Web Audio) ระบุชื่อ เลขที่ และรหัสผู้ค้างส่งฝั่งคุณครูทันที</li>
+            <li>มีปุ่ม <b>⏩ จำลองเกิน 1 ชม.</b> สำหรับทดสอบสาธิตให้กรรมการดูได้ทันที</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 8:</strong> "สำหรับการส่งงาน นักเรียนสามารถถ่ายรูปผ่านมือถือหรือเปิดกล้องสดบนเว็บได้เลยครับ ก่อนส่งระบบจะใช้ HTML5 Canvas ย่อและบีบอัดภาพให้อัตโนมัติแล้วอัปโหลดขึ้น Google Drive เพื่อไม่ให้กินพื้นที่เครื่อง ระหว่างนี้มีนาฬิกานับถอยหลัง 1 ชั่วโมง หากเกินเวลาแล้วยังไม่ส่ง ระบบจะเด้งแบนเนอร์สีแดงพร้อมเสียงเตือนฝั่งคุณครูทันทีครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: GAMIFICATION & RPG ==================== -->
+    <section class="slide" data-slide="9">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">08 • Gamification &amp; RPG Progression</div>
+          <h2 class="slide-title">🏆 ระบบเกม RPG: สะสม EXP อัปเลเวล 1–6 และหอเกียรติยศ</h2>
+        </div>
+        <span class="slide-sub">เปลี่ยนการทำเวรให้สนุกด้วยรางวัลเชิงจิตวิทยา (Positive Reinforcement)</span>
+      </div>
+
+      <div class="g2 flex1">
+        <div class="card t-amber">
+          <span class="badge b-amber">EXP &amp; COMBO STREAK RULES</span>
+          <h3>เกณฑ์การได้รับค่าประสบการณ์ (EXP)</h3>
+          <table class="tbl">
+            <thead>
+              <tr><th>เงื่อนไขการปฏิบัติภารกิจ</th><th>รางวัล EXP</th><th>ผลต่อ Streak</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>⚡ ส่งภาพภายใน <b>15 นาที</b> (Speed Bonus)</td><td><b style="color:var(--amber);">+15 EXP</b></td><td>Streak +1</td></tr>
+              <tr><td>⏱️ ส่งภาพภายใน <b>15–60 นาที</b> (On-Time)</td><td><b style="color:var(--emerald);">+10 EXP</b></td><td>Streak +1</td></tr>
+              <tr><td>🐢 ส่งภาพเกิน <b>60 นาที</b> (Late Quest)</td><td><b style="color:var(--rose);">+5 EXP</b></td><td>รีเซ็ต = 0</td></tr>
+              <tr><td>🔥 ส่งตรงเวลาติดกันครบทุก <b>3 ครั้ง</b></td><td><b style="color:var(--amber);">+5 EXP โบนัส</b></td><td>สะสมต่อ</td></tr>
+              <tr><td>🛡️ คุณครูปรับคะแนนพิเศษ (จิตอาสา/หัก)</td><td><b>+5 / +15 / -5</b></td><td>คงเดิม</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card t-purple">
+          <span class="badge b-purple">LEVEL 1–6 &amp; HALL OF FAME</span>
+          <h3>การปลดล็อกเลเวล กรอบอวตาร และฉายา</h3>
+          <table class="tbl">
+            <thead>
+              <tr><th>เลเวล</th><th>EXP</th><th>ฉายา &amp; กรอบอวตาร</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Lv.1</b></td><td>0 – 29</td><td>เด็กฝึกหัดทำความสะอาด (กรอบเทา)</td></tr>
+              <tr><td><b>Lv.2</b></td><td>30 – 59</td><td>ผู้พิทักษ์ไม้กวาด (กรอบเขียวมรกต)</td></tr>
+              <tr><td><b>Lv.3</b></td><td>60 – 99</td><td>อัศวินปราบฝุ่น (กรอบสีฟ้า)</td></tr>
+              <tr><td><b>Lv.4</b></td><td>100 – 149</td><td>จอมเวทห้องเรียนใส (กรอบสีม่วง)</td></tr>
+              <tr><td><b>Lv.5</b></td><td>150 – 219</td><td>ผู้บัญชาการความสะอาด (กรอบสีทอง)</td></tr>
+              <tr><td><b>Lv.6</b></td><td>220+</td><td>ตำนานผู้พิทักษ์แห่งห้องเรียน (<b style="color:var(--rose);">กรอบสีรุ้ง RGB</b>)</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:6px;">ปลดล็อกอวตารได้ <b>12 แบบ</b>, ฉายา <b>7 ระดับ</b> พร้อมกระดาน <b>Hall of Fame Top 3</b> และคลังภาพผลงานรายบุคคล</p>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 9:</strong> "หัวใจที่ทำให้เพื่อน ๆ อยากทำเวรคือระบบ RPG ครับ ถ้าส่งงานไวใน 15 นาทีได้ถึง +15 EXP ถ้าส่งตรงเวลาติดกัน 3 ครั้งได้โบนัส Streak อีก +5 EXP สะสมเพื่ออัปเลเวล 1 ถึง 6 ปลดล็อกอวตาร 12 แบบ ฉายา และกรอบสีรุ้ง RGB พร้อมจัดอันดับ Hall of Fame Top 3 บนหน้าแรกอัตโนมัติครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: ENGINEERING CHALLENGES SOLVED ==================== -->
+    <section class="slide" data-slide="10">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">09 • Engineering Challenges &amp; Problem Solving</div>
+          <h2 class="slide-title">🛠️ ปัญหาจริงที่พบระหว่างพัฒนาและวิธีแก้ไขเชิงเทคนิค</h2>
+        </div>
+        <span class="slide-sub">พิสูจน์ว่าลงมือพัฒนา ทดสอบ และแก้ปัญหาด้วยตนเองจริงทุกขั้นตอน</span>
+      </div>
+
+      <div class="g2 flex1">
+        <div class="card l-rose">
+          <span class="badge b-rose">CHALLENGE 01 • STORAGE &amp; SYNC</span>
+          <h3>ปัญหา localStorage เต็ม 5MB &amp; ข้อมูลไม่อยู่ข้ามเครื่อง</h3>
+          <p><b>วิธีแก้:</b> เปลี่ยนมาเชื่อมต่อ <b>Google Apps Script + Google Sheets + Drive</b> บีบอัดรูปด้วย Canvas แล้วอัปโหลดเก็บเป็นไฟล์จริงบน Drive คืนมาเป็น URL สั้น ๆ ทำให้พื้นที่ไม่เต็มและซิงก์ทุกเครื่องทุก 12 วินาที</p>
+        </div>
+
+        <div class="card l-amber">
+          <span class="badge b-amber">CHALLENGE 02 • APPS SCRIPT LIMITS &amp; CORS</span>
+          <h3>ปัญหาลิมิต 50,000 ตัวอักษร/เซลล์ และ CORS Preflight</h3>
+          <p><b>วิธีแก้:</b> เขียนฟังก์ชันแบ่ง State JSON เป็นก้อนละ <b>40,000 ตัวอักษร (Chunking)</b>, ส่ง POST ด้วย <code>Content-Type: text/plain</code> เลี่ยง CORS และใช้ <code>LockService</code> กันข้อมูลทับกันเมื่อนักเรียนส่งรูปพร้อมกัน</p>
+        </div>
+
+        <div class="card l-purple">
+          <span class="badge b-purple">CHALLENGE 03 • SECURITY &amp; PERMISSIONS</span>
+          <h3>ปัญหานักเรียนกดดูรหัสในโค้ด / สวมสิทธิ์ส่งแทน</h3>
+          <p><b>วิธีแก้:</b> สร้างชีตฐานข้อมูล <b>Users</b> ตรวจรหัสแบบ <b>SHA-256</b> ฝั่ง Server, ล็อกฟังก์ชันส่งรูปและแต่งตัวละครให้ทำได้เฉพาะเจ้าของบัญชี และไม่บันทึก Session ค้างไว้ใน <code>localStorage</code></p>
+        </div>
+
+        <div class="card l-emerald">
+          <span class="badge b-emerald">CHALLENGE 04 • UX &amp; HARDWARE PERFORMANCE</span>
+          <h3>ปัญหาชื่อในหน้า Login เด้งกลับเลขที่ 1 &amp; เครื่องสเปกประหยัดไฟ</h3>
+          <p><b>วิธีแก้:</b> แก้ให้ Dropdown ตรวจความเปลี่ยนแปลงก่อนเรนเดอร์และจำค่าเดิมไว้เสมอเมื่อ Auto-Sync ทำงาน รวมถึงปรับลด CSS <code>backdrop-filter: blur</code> เพื่อให้รันได้ลื่นแม้บนคอม CPU 2 Core</p>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 10:</strong> "ระหว่างพัฒนาจริง เราเจอปัญหาทางเทคนิคหลายอย่างและได้ลงมือแก้จริงครับ เช่น แก้ปัญหาหน่วยความจำเบราว์เซอร์เต็มด้วยการย้ายรูปไป Google Drive, แก้ลิมิต 50,000 ตัวอักษรของ Google Sheets ด้วยการแบ่ง Chunk, ย้ายการตรวจรหัสผ่านไปแฮช SHA-256 ฝั่งเซิร์ฟเวอร์ และแก้บั๊ก Auto-Sync ที่เคยรีเซ็ตชื่อหน้า Login รวมถึงปรับลดเอฟเฟกต์กราฟิกให้เครื่องโรงเรียนรันได้ลื่นครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: LIVE DEMO & Q&A CHEAT SHEET ==================== -->
+    <section class="slide" data-slide="11">
+      <div class="slide-hdr">
+        <div>
+          <div class="slide-cat">10 • Live Demo Plan &amp; Q&amp;A Readiness</div>
+          <h2 class="slide-title">🎬 ลำดับการสาธิตสด (3 นาที) &amp; แนวทางตอบคำถามกรรมการ</h2>
+        </div>
+        <span class="slide-sub">เช็กลิสต์ก่อนกดโชว์จริง — ครบ จบ ภายใน 3 นาที</span>
+      </div>
+
+      <div class="g2 flex1">
+        <div class="card t-amber">
+          <span class="badge b-amber">LIVE DEMO SCRIPT (5 ขั้นตอน)</span>
+          <h3>ลำดับการสาธิตหน้าเว็บจริง</h3>
+          <ul>
+            <li><b>1. หน้า Login:</b> เปิดเว็บให้เห็นระบบบังคับล็อกอิน → ล็อกอินคุณครู (ยืนยันผ่านชีต <code>Users</code>)</li>
+            <li><b>2. สุ่มเวรไม่ซ้ำ:</b> กด <b>🎲 สุ่มผู้กล้าทำเวร</b> → โชว์แอนิเมชัน เสียง พลุ นาฬิกา 60 นาที และปุ่มยกเลิกเฉพาะคน</li>
+            <li><b>3. ซิงก์ Google Sheets:</b> สลับแท็บให้กรรมการดูชีต <code>Users</code>, <code>Scores</code>, <code>History</code> อัปเดตสด</li>
+            <li><b>4. ฝั่งนักเรียนส่งรูป:</b> ล็อกอินบัญชีนักเรียนที่ติดเวร → ถ่ายรูปส่งงาน → โชว์ +15 EXP, รูปขึ้น Drive, Hall of Fame ขยับ</li>
+            <li><b>5. ระบบเตือนครู:</b> กดปุ่ม <b>⏩ จำลองเกิน 1 ชม.</b> → โชว์แบนเนอร์แดงกะพริบ + เสียงเตือน</li>
+          </ul>
+        </div>
+
+        <div class="card t-sky">
+          <span class="badge b-sky">Q&amp;A CHEAT SHEET</span>
+          <h3>แนวทางตอบคำถามยอดฮิตจากกรรมการ</h3>
+          <ul>
+            <li><b>Q: เสียค่าเช่าเซิร์ฟเวอร์หรือค่าใช้จ่ายรายเดือนไหม?</b><br>A: <b>0 บาทครับ</b> ใช้ GitHub Pages + Google Sheets + Apps Script + Drive ฟรีทั้งหมด</li>
+            <li><b>Q: ถ้าเน็ตโรงเรียนล่ม เว็บยังใช้ได้ไหม?</b><br>A: <b>ใช้ได้ครับ</b> มีระบบ Offline Fallback (`localStorage` + PWA) ทำงานต่อได้แล้วค่อยกด Push ซิงก์ขึ้น Sheet ทีหลัง</li>
+            <li><b>Q: ปีหน้าย้ายห้องหรือนักเรียนเข้า-ออกต้องเขียนโค้ดใหม่ไหม?</b><br>A: <b>ไม่ต้องครับ</b> คุณครูแก้ชื่อ/เพิ่มแถวในแท็บ <code>Users</code> ของ Google Sheets ได้เลย หน้าเว็บดึงรายชื่อใหม่มาอัปเดตอัตโนมัติ</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 11:</strong> "ต่อไปขออนุญาตสาธิตการใช้งานจริง 5 ขั้นตอนสั้น ๆ นะครับ ตั้งแต่ล็อกอินคุณครู สุ่มเวร ตรวจสอบข้อมูลใน Google Sheets ฝั่งนักเรียนถ่ายรูปส่งงานรับ EXP และจำลองการแจ้งเตือนเมื่อเกิน 1 ชั่วโมงครับ"
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: IMPACT & THANK YOU ==================== -->
+    <section class="slide cover" data-slide="12">
+      <span class="brand-pill" style="font-size:13px; padding:4px 14px;">🌟 IMPACT &amp; Q&amp;A SESSION</span>
+      <h1 class="cover-h1" style="font-size:38px;">สรุปผลลัพธ์และขอบคุณครับ</h1>
+      <p class="cover-sub" style="margin-bottom:6px;">พร้อมรับฟังคำแนะนำและตอบข้อซักถามจากคณะกรรมการทุกท่านครับ</p>
+
+      <div class="g3" style="width:100%; max-width:960px; text-align:left;">
+        <div class="card t-sky">
+          <span class="badge b-sky">ต่อนักเรียน</span>
+          <ul>
+            <li>ได้รับเวรอย่างยุติธรรม 100%</li>
+            <li>สนุกและมีแรงจูงใจจากระบบ RPG</li>
+            <li>ส่งงานผ่านมือถือได้ภายในไม่กี่วินาที</li>
+          </ul>
+        </div>
+        <div class="card t-emerald">
+          <span class="badge b-emerald">ต่อคุณครู</span>
+          <ul>
+            <li>ลดภาระเดินตรวจ มีรูป+เวลาชัดเจน</li>
+            <li>แจ้งเตือนอัตโนมัติเมื่อค้างส่งเกิน 1 ชม.</li>
+            <li>ดูคะแนนใน Google Sheets &amp; Export CSV</li>
+          </ul>
+        </div>
+        <div class="card t-amber">
+          <span class="badge b-amber">ต่อโรงเรียน</span>
+          <ul>
+            <li>ห้องเรียนสะอาดอย่างยั่งยืน</li>
+            <li>ต้นทุน 0 บาท ขยายใช้ได้ทุกห้องเรียน</li>
+            <li>เพียงคัดลอก Sheet ก็พร้อมใช้งานทันที</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:740px; width:100%; text-align:center; padding:14px 20px; border-color:rgba(251,191,36,0.45);">
+        <div style="font-size:14px; font-weight:700; color:#fff;">
+          ด.ช. กันตพัศ บุญพิทักษ์ทรัพย์ (1) &nbsp;•&nbsp; ด.ช. คุณากร เย็นคงคา (2) &nbsp;•&nbsp; ด.ช. สขภณ มิ่งภัทรพล (12) &nbsp;•&nbsp; ด.ช. กรธัช นิธิประภา (20)
+        </div>
+        <div style="font-size:13px; color:var(--emerald); font-weight:600; margin-top:4px;">
+          คุณครูที่ปรึกษา: คุณครูตุลา และ คุณครูฐิติรัตน์ • ชั้นมัธยมศึกษาปีที่ 2/3
+        </div>
+      </div>
+
+      <div class="speaker-note">
+        <strong>📝 โพยพูดสไลด์ 12:</strong> "โดยสรุป โครงงาน Classroom Duty Quest RPG ช่วยแก้ปัญหาการทำเวรได้ครบทั้งฝั่งนักเรียน คุณครู และสามารถนำไปขยายผลให้ห้องอื่น ๆ ในโรงเรียนใช้ต่อได้ฟรีทันทีครับ ขอบคุณคณะกรรมการทุกท่าน หากมีข้อซักถามหรือข้อเสนอแนะ พวกเรายินดีรับฟังครับ"
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="bottombar">
+    <button class="btn" id="prevBtn" onclick="prevSlide()">◀ ย้อนกลับ</button>
+    <div class="dots" id="slideDots"></div>
+    <button class="btn amber" id="nextBtn" onclick="nextSlide()">ถัดไป ▶</button>
+  </footer>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 12;
+
+    function buildDots() {
+      const box = document.getElementById('slideDots');
+      box.innerHTML = '';
+      for (let i = 1; i <= totalSlides; i++) {
+        const b = document.createElement('button');
+        b.className = 'dot' + (i === currentSlide ? ' active' : '');
+        b.textContent = i;
+        b.title = 'ไปยังสไลด์ ' + i;
+        b.onclick = () => showSlide(i);
+        box.appendChild(b);
+      }
+    }
+
+    function showSlide(idx) {
+      if (idx < 1) idx = 1;
+      if (idx > totalSlides) idx = totalSlides;
+      currentSlide = idx;
+
+      document.querySelectorAll('.slide').forEach(el => el.classList.remove('active'));
+      const active = document.querySelector(`.slide[data-slide="${currentSlide}"]`);
+      if (active) {
+        active.classList.add('active');
+        active.scrollTop = 0;
+      }
+
+      const pad = currentSlide < 10 ? '0' + currentSlide : String(currentSlide);
+      document.getElementById('slideCounter').textContent = `SLIDE ${pad} / ${totalSlides}`;
+      document.getElementById('prevBtn').disabled = currentSlide === 1;
+      document.getElementById('nextBtn').textContent = currentSlide === totalSlides ? 'จบการนำเสนอ ✓' : 'ถัดไป ▶';
+
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.toggle('active', i + 1 === currentSlide);
+      });
+    }
+
+    function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
+    function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+
+    function toggleNotes() {
+      const on = document.body.classList.toggle('show-notes');
+      const btn = document.getElementById('notesBtn');
+      btn.classList.toggle('active-note', on);
+      btn.textContent = on ? '📝 โพยคำพูด (เปิด)' : '📝 โพยคำพูด (ปิด)';
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'Home') showSlide(1);
+      else if (e.key === 'End') showSlide(totalSlides);
+      else if (e.key === 'n' || e.key === 'N') toggleNotes();
+      else if (e.key === 'f' || e.key === 'F') toggleFullScreen();
+    });
+
+    let touchX = 0;
+    document.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const dx = touchX - e.changedTouches[0].screenX;
+      if (dx > 45) nextSlide();
+      else if (dx < -45) prevSlide();
+    }, { passive: true });
+
+    buildDots();
+    showSlide(1);
+  </script>
+</body>
+</html>
